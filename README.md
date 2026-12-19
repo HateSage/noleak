@@ -12,6 +12,10 @@ NoLeak masks your BVN, NIN, phone number, card, OTP code, and API
 keys — the exact things scammers and careless screenshots leak every
 day in Nigeria.
 
+**Try it live:** https://noleak.onrender.com — click the three presets:
+clean email **ALLOW 0**, injection page **BLOCK 175**, leaky tool
+output with six secrets masked.
+
 ## The three checks
 
 1. **Scan** — prompt-injection detection for web pages, emails, and
