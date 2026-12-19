@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: noleak
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: "python3 serve.py"
