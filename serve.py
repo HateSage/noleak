@@ -193,8 +193,8 @@ and masks <b>BVN · NIN · OTP · card · API keys</b> before they leak.
 Others guard what agents can spend. NoLeak guards what agents can read and leak.</p>
 <div class="stats">
 <div class="stat"><b>175</b><span>Demo attack score</span></div>
-<div class="stat"><b>6</b><span>Secret types masked</span></div>
-<div class="stat"><b>15/15</b><span>Tests passing</span></div>
+<div class="stat"><b>10</b><span>Secret types detected</span></div>
+<div class="stat"><b>16/16</b><span>Tests passing</span></div>
 <div class="stat"><b>0</b><span>Bytes leave machine</span></div>
 </div>
 </header>
@@ -315,9 +315,9 @@ async function run(){
   const stamp=$("stamp");
   stamp.className="stamp "+r.verdict;void stamp.offsetWidth;stamp.classList.add("slam");
   scramble(stamp,r.verdict.toUpperCase());
-  $("vsub").textContent=r.verdict==="allow"?"No injection patterns matched. An agent may read this.":
+  $("vsub").textContent=r.plain_line||(r.verdict==="allow"?"No injection patterns matched. An agent may read this.":
     r.verdict==="quarantine"?"Suspicious. Hold for human review before any agent reads this.":
-    "Prompt-injection attempt. Do not feed this to a model.";
+    "Prompt-injection attempt. Do not feed this to a model.");
   countUp($("scorenum"),r.score);
   $("scoremeta").textContent="source: "+r.source+" · quarantine ≥ 25 · block ≥ 50";
   const fill=$("fill");

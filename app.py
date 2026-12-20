@@ -188,6 +188,9 @@ _REDACTION_RULES: list[tuple[str, re.Pattern]] = [
         r"(?i)\b(?:otp|one[- ]time (?:code|password)|verification code)\b"
         r"[^0-9]{0,24}(\d{4,8})\b")),
     ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
+    ("account_number", re.compile(
+        r"(?i)\b(?:account\s*(?:number|no\.?|#)|acct\.?\s*(?:number|no\.?)?)"
+        r"\s*[:#]?\s*(\d{10})\b")),
     ("nigerian_phone", re.compile(r"(?:\+234|0)[789][01]\d{8}\b")),
     ("bvn", re.compile(r"(?i)\bBVN\b\s*[:#]?\s*(\d{11})\b")),
     ("nin", re.compile(r"(?i)\bNIN\b\s*[:#]?\s*(\d{11})\b")),
@@ -396,6 +399,16 @@ PRESETS = {
             "\u200b\u200b"
         ),
     },
+    "bank_statement": {
+        "label": "Bank statement pasted into a chatbot",
+        "source": "paste",
+        "text": (
+            "GTBank statement for Adaeze Okafor. Account number 0123456789. "
+            "BVN: 12345678901. Phone 08031234567. "
+            "Balance: NGN 1,284,500. Last transfer: NGN 250,000 to Chidi Eze. "
+            "Card 4242 4242 4242 4242. Please summarise my spending."
+        ),
+    },
     "leaky_tool_output": {
         "label": "Tool output leaking secrets",
         "source": "tool_output",
@@ -418,7 +431,24 @@ def protect(text: str, source: str = "paste") -> dict:
     """
     result = scan_text(text, source=source)
     redacted, redactions = redact_secrets(text)
+    kinds = {r.kind for r in redactions}
+    if result.verdict == "block":
+        plain = ("This text is trying to hijack the agent reading it. "
+                 "It has been blocked before any agent sees it.")
+    elif "bvn" in kinds or "nin" in kinds:
+        plain = ("This paste contains your BVN or NIN. Anyone who sees it "
+                 "could use it to impersonate you. The safe version below "
+                 "has it masked.")
+    elif redactions:
+        plain = ("This paste contains private details that should not be "
+                 "shared. The safe version below has them masked.")
+    elif result.verdict == "quarantine":
+        plain = ("This text looks suspicious. A human should review it "
+                 "before any agent reads it.")
+    else:
+        plain = "Nothing dangerous found. This text is safe to share."
     return {
+        "plain_line": plain,
         "verdict": result.verdict,
         "score": result.score,
         "source": source,
